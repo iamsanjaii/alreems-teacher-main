@@ -364,11 +364,44 @@ export const materialService = {
     }
   },
 
-  // Create new material
-  createMaterial: async (materialData) => {
+  // Create new material (multipart file upload)
+  createMaterial: async (formData, onUploadProgress) => {
     try {
-      const response = await axios.post(API_ENDPOINTS.MATERIALS.CREATE, materialData, API_CONFIG);
+      const response = await axios.post(API_ENDPOINTS.MATERIALS.CREATE, formData, {
+        withCredentials: true,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        onUploadProgress,
+      });
       return handleApiResponse(response);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  // Download or preview material file
+  downloadMaterial: async (materialId, filename = 'material', preview = false) => {
+    try {
+      const url = preview
+        ? `${API_ENDPOINTS.MATERIALS.DOWNLOAD(materialId)}?preview=1`
+        : API_ENDPOINTS.MATERIALS.DOWNLOAD(materialId);
+      const response = await axios.get(url, {
+        withCredentials: true,
+        responseType: 'blob',
+      });
+      const blobUrl = window.URL.createObjectURL(response.data);
+      if (preview) {
+        window.open(blobUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.setAttribute('download', filename || 'material');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+      setTimeout(() => window.URL.revokeObjectURL(blobUrl), 60000);
     } catch (error) {
       throw handleApiError(error);
     }

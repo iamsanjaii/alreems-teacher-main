@@ -61,6 +61,7 @@ export const API_ENDPOINTS = {
   MATERIALS: {
     CREATE: `${API_BASE_URL}/api/teacher/materials`,
     GET_BY_COURSE: (courseId) => `${API_BASE_URL}/api/teacher/courses/${courseId}/materials`,
+    DOWNLOAD: (id) => `${API_BASE_URL}/api/teacher/materials/${id}/download`,
     DELETE: (id) => `${API_BASE_URL}/api/teacher/materials/${id}`,
   },
 
